@@ -1,0 +1,2 @@
+const MESSAGE_ID: &str = "019e2682-0af4-7f0f-851d-9c1acaf93219";
+const STAMP_ID: &str = "6308a443-69f0-45e5-866f-56cc2c93578f";
