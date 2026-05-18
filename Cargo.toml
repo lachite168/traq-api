@@ -1,0 +1,11 @@
+[package]
+name = "traq-api"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.102"
+dotenvy = "0.15.7"
+reqwest = "0.13.3"
+serde_json = "1.0.149"
+tokio = "1.52.3"
