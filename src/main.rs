@@ -7,15 +7,14 @@ use tokio::time::{Duration, interval};
 // ==========================================
 // 変更設定①：対象のUUID
 // ==========================================
-const MESSAGE_ID: &str = "019e2682-0af4-7f0f-851d-9c1acaf93219";
-const STAMP_ID: &str = "6308a443-69f0-45e5-866f-56cc2c93578f";
+const MESSAGE_ID: &str = "019e4322-422b-7ba2-9979-722c90100e21";
+const STAMP_ID: &str = "dbcc7871-efef-4d6d-a2c6-b0f187f7b936";
 
 // ==========================================
 // 変更設定②：スタンプの数と実行ペース
 // ==========================================
-const STAMP_COUNT_PER_REQUEST: i32 = 100; // 1回に押すスタンプの数 (API仕様上の最大値は100です)
-const TOTAL_REPETITIONS: usize = 100; // リクエストを繰り返す回数
-const REQUESTS_PER_SECOND: u64 = 20; // 1秒間にAPIを叩く回数 (今回は20回)
+const STAMP_COUNT_REQUEST: i32 = 393939; // 押すスタンプの数
+const REQUESTS_PER_SECOND: u64 = 30; // 1秒間にAPIを叩く回数
 // ==========================================
 
 const BASE_URL: &str = "https://q.trap.jp/api/v3";
@@ -39,27 +38,26 @@ async fn main() -> Result<()> {
 
     // 2. スタンプ連打処理
     println!(
-        "🚀 Starting stamp barrage: {} stamps per request, {} times (Total: {} stamps)",
-        STAMP_COUNT_PER_REQUEST,
-        TOTAL_REPETITIONS,
-        STAMP_COUNT_PER_REQUEST as usize * TOTAL_REPETITIONS
+        "🚀 Starting stamp barrage: {} stamps request",
+        STAMP_COUNT_REQUEST
     );
     println!("⏱️ Rate limit: {} requests per second", REQUESTS_PER_SECOND);
 
     // 指定した間隔（今回は1000ms / 20回 = 50ms）でタイマーを刻むtickerを作成
     let mut ticker = interval(Duration::from_millis(1000 / REQUESTS_PER_SECOND));
 
-    for i in 1..=TOTAL_REPETITIONS {
+    for i in 1..=(STAMP_COUNT_REQUEST / 100) {
         // 次の「50msのタイミング」が来るまでここで待機する
         ticker.tick().await;
 
-        match add_stamp(&client, MESSAGE_ID, STAMP_ID, STAMP_COUNT_PER_REQUEST).await {
+        match add_stamp(&client, MESSAGE_ID, STAMP_ID, 100).await {
             Ok(_) => {
                 // ログが流れないように、100回に1回（または最後の1回）だけ進捗を表示する
-                if i % 100 == 0 || i == TOTAL_REPETITIONS {
+                if i % 100 == 0 || i == STAMP_COUNT_REQUEST / 100 {
                     println!(
                         "✅ Progress: {} / {} requests completed.",
-                        i, TOTAL_REPETITIONS
+                        i,
+                        STAMP_COUNT_REQUEST / 100
                     );
                 }
             }
@@ -67,6 +65,13 @@ async fn main() -> Result<()> {
                 // エラーが起きてもプログラム全体は止めず、エラー内容だけを出力して次へ進む
                 eprintln!("❌ Error on request {}: {}", i, e);
             }
+        }
+    }
+
+    match add_stamp(&client, MESSAGE_ID, STAMP_ID, STAMP_COUNT_REQUEST % 100).await {
+        Ok(_) => {}
+        Err(e) => {
+            eprintln!("❌ Error on request last: {}", e);
         }
     }
 
